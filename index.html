@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你的小说人设</title>
+<style>
+  :root{
+    --gold:#fff200;
+    --gold-bright:#faff00;
+    --wine:#6a00ff;
+    --wine-deep:#2b005c;
+    --crimson:#ff2ec1;
+    --cream:#e8ffb0;
+    --ink:#1a1a1a;
+    --ink-soft:#4d3b00;
+    --acid:#c6ff00;
+    --orange:#ff5e00;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Serif SC",sans-serif;
+    background:var(--wine-deep);
+    color:var(--cream);
+    width:100%; min-height:100vh; overflow-x:hidden;
+  }
+  #app{position:relative; width:100%; min-height:100vh;}
+  .screen{
+    display:none;
+    width:100%; min-height:100vh;
+    flex-direction:column;
+    align-items:center;
+  }
+  .screen.active{display:flex;}
+
+  /* ---------- COVER ---------- */
+  #cover{
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 12px, transparent 12px 24px),
+      linear-gradient(135deg, var(--crimson) 0%, var(--orange) 25%, var(--gold-bright) 50%, var(--acid) 75%, var(--wine) 100%);
+    justify-content:center;
+    padding:60px 28px 50px;
+    position:relative;
+    text-align:center;
+  }
+  .deco-line{
+    width:80px; height:5px; background:var(--ink); opacity:0.9; margin:18px auto; border-radius:3px;
+    box-shadow:0 3px 0 var(--gold-bright);
+  }
+  .kicker{
+    font-size:13px; letter-spacing:4px; color:#fff; opacity:0.95; font-weight:900;
+    text-shadow:2px 2px 0 var(--wine-deep);
+  }
+  .cover-title{
+    font-size:42px; line-height:1.5; font-weight:900; margin:22px 0 14px;
+    letter-spacing:1px;
+  }
+  .cover-title .cchar{
+    display:inline;
+    -webkit-text-stroke:0.6px #000;
+    text-shadow:1px 1px 0 rgba(0,0,0,0.4);
+  }
+  .cover-desc{
+    font-size:14.5px; line-height:1.9; color:#2b005c; max-width:320px; margin:14px auto 6px;
+    font-weight:700; background:rgba(255,255,255,0.55); padding:10px 14px; border-radius:14px;
+    border:2px dashed var(--wine-deep);
+  }
+  .cover-tags{
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:18px 0 36px; max-width:340px;
+  }
+  .cover-tag{
+    font-size:12px; padding:6px 14px; border:2px solid var(--ink);
+    border-radius:20px; color:var(--ink); background:var(--gold-bright); font-weight:800;
+    box-shadow:2px 2px 0 var(--wine-deep);
+  }
+  .btn-start{
+    font-size:17px; font-weight:900; letter-spacing:3px; color:var(--ink);
+    background:repeating-linear-gradient(45deg, var(--gold-bright) 0 10px, var(--acid) 10px 20px);
+    border:3px solid var(--ink); padding:15px 52px; border-radius:30px; cursor:pointer;
+    box-shadow:5px 5px 0 var(--crimson);
+    transition:transform .15s ease;
+  }
+  .btn-start:active{transform:scale(0.96) translate(2px,2px); box-shadow:2px 2px 0 var(--crimson);}
+  .cover-foot{
+    margin-top:40px; font-size:11px; color:rgba(43,0,92,0.5); letter-spacing:1px;
+  }
+  .cover-count{
+    font-size:12px; color:var(--wine-deep); margin-top:6px; font-weight:800;
+    background:rgba(255,255,255,0.5); display:inline-block; padding:4px 12px; border-radius:10px;
+  }
+
+  /* ---------- QUIZ ---------- */
+  #quiz{
+    background-color:var(--wine);
+    transition:background-color .5s ease;
+    padding:24px 22px 40px;
+    justify-content:flex-start;
+    position:relative;
+    overflow:hidden;
+  }
+  #quiz::before{
+    content:'';
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(45deg, rgba(255,255,255,0.10) 0 12px, transparent 12px 24px);
+    pointer-events:none; z-index:0;
+  }
+  .quiz-top{width:100%; max-width:420px; margin:6px auto 0; position:relative; z-index:1;}
+  .quiz-progress-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .quiz-step{font-size:12px; color:var(--gold-bright); letter-spacing:1px; font-weight:800;}
+  .quiz-back{
+    font-size:13px; color:var(--acid); background:none; border:none; cursor:pointer; opacity:0.95;
+    padding:4px 6px; font-weight:800;
+  }
+  .progress-bar{width:100%; height:8px; border-radius:4px; background:rgba(0,0,0,0.35); overflow:hidden; border:1px solid rgba(255,255,255,0.2);}
+  .progress-fill{height:100%; background:repeating-linear-gradient(45deg, var(--gold-bright) 0 8px, var(--orange) 8px 16px); width:0%; transition:width .3s ease;}
+
+  .q-wrap{width:100%; max-width:420px; margin:42px auto 0; flex:1; display:flex; flex-direction:column; position:relative; z-index:1;}
+  .q-text{
+    font-size:21px; font-weight:900; line-height:1.6; color:var(--gold-bright); margin-bottom:32px;
+    text-shadow:2px 2px 0 rgba(0,0,0,0.5);
+    -webkit-text-stroke:0.6px rgba(0,0,0,0.4);
+  }
+  .opt{
+    display:block; width:100%; text-align:left;
+    background:var(--cream);
+    border:3px solid var(--ink);
+    color:var(--ink);
+    padding:16px 18px; border-radius:14px; margin-bottom:13px;
+    font-size:15px; line-height:1.55; cursor:pointer; font-weight:700;
+    box-shadow:3px 3px 0 var(--orange);
+    transition:all .18s ease;
+  }
+  .opt:active, .opt.picked{
+    background:var(--gold-bright);
+    transform:translate(2px,2px);
+    box-shadow:1px 1px 0 var(--orange);
+  }
+
+  /* ---------- LOADING ---------- */
+  #loading{
+    background:linear-gradient(160deg, var(--wine-deep), var(--wine), var(--crimson));
+    justify-content:center; align-items:center; text-align:center;
+  }
+  .load-ring{
+    width:58px; height:58px; border-radius:50%;
+    border:4px solid rgba(255,255,255,0.2); border-top-color:var(--gold-bright);
+    animation:spin 0.9s linear infinite; margin-bottom:22px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .load-text{font-size:14px; color:var(--gold-bright); letter-spacing:1px; font-weight:800;}
+
+  /* ---------- RESULT ---------- */
+  #result{
+    background-color:var(--res-bg, var(--cream)); color:var(--ink); justify-content:flex-start; padding:0 0 50px;
+    transition:background-color .3s ease;
+  }
+  .res-wrap{width:100%; max-width:460px; margin:0 auto; padding:36px 26px 0;}
+  .res-prefix{font-size:13px; color:var(--ink-soft); letter-spacing:2px; margin-bottom:6px; font-weight:800;}
+  .res-name{
+    font-size:30px; font-weight:900; line-height:1.4; color:#fff;
+    background:var(--res-accent, var(--crimson));
+    border:3px solid var(--ink); padding:10px 14px; margin-bottom:16px;
+    box-shadow:4px 4px 0 var(--res-accent2, var(--wine));
+    text-shadow:2px 2px 0 rgba(0,0,0,0.35);
+  }
+  .res-tags{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;}
+  .res-tag{font-size:12.5px; color:var(--ink); background:var(--res-accent2, var(--orange)); border:2px solid var(--ink); padding:5px 12px; border-radius:20px; font-weight:800;}
+  .res-divider{height:4px; background:repeating-linear-gradient(45deg, var(--ink) 0 6px, var(--res-accent, var(--gold-bright)) 6px 12px); margin:22px 0; border-radius:3px;}
+  .res-body{font-size:15px; line-height:1.95; color:var(--ink); font-weight:600;}
+  .res-scene-box{
+    margin-top:18px; padding:16px 16px; border:2px dashed var(--ink); border-radius:14px;
+    background:rgba(255,255,255,0.35); font-size:13.5px; line-height:1.85; color:var(--ink-soft); font-weight:600;
+  }
+  .res-scene-label{font-size:11px; font-weight:900; letter-spacing:2px; color:var(--res-accent, var(--crimson)); margin-bottom:6px;}
+  .res-quote{
+    margin-top:18px; padding:16px 18px; border-left:5px solid var(--res-accent, var(--crimson));
+    background:rgba(255,255,255,0.4); font-size:15.5px; font-weight:800; color:var(--ink);
+    font-style:italic; line-height:1.7; border-radius:0 12px 12px 0;
+  }
+  .res-extra-grid{display:flex; gap:12px; margin-top:18px;}
+  .res-extra-card{
+    flex:1; padding:14px 14px; border:2px solid var(--ink); border-radius:14px;
+    background:var(--res-accent2, var(--acid)); font-size:12.5px; line-height:1.7; color:var(--ink); font-weight:700;
+  }
+  .res-extra-label{font-size:11px; font-weight:900; letter-spacing:1.5px; color:var(--ink); margin-bottom:6px; opacity:0.65;}
+  .res-extra-name{font-size:15px; font-weight:900; margin-bottom:4px; color:var(--ink);}
+  .res-sub-title{
+    font-size:12px; letter-spacing:2px; color:#fff; margin:30px 0 14px; font-weight:900;
+    background:var(--wine); display:inline-block; padding:4px 12px; border-radius:8px;
+  }
+  .res-careers{display:flex; gap:8px; flex-wrap:wrap;}
+  .res-career-tag{
+    font-size:12.5px; padding:7px 13px; border:2px solid var(--ink); border-radius:10px; color:var(--ink);
+    background:var(--res-accent2, var(--acid)); font-weight:700;
+  }
+  .stat-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .stat-name{width:74px; font-size:12.5px; color:var(--ink-soft); flex-shrink:0; font-weight:800;}
+  .stat-bar-bg{flex:1; height:9px; border-radius:6px; background:rgba(0,0,0,0.15); overflow:hidden; border:1px solid var(--ink);}
+  .stat-bar-fill{height:100%; border-radius:6px; background:repeating-linear-gradient(45deg, var(--res-accent, var(--crimson)) 0 6px, var(--res-accent2, var(--orange)) 6px 12px);}
+  .stat-val{width:22px; font-size:12px; color:var(--ink); text-align:right; font-weight:800;}
+
+  .res-actions{display:flex; gap:12px; margin-top:36px;}
+  .btn-poster{
+    flex:1; padding:14px 0; border-radius:24px; border:3px solid var(--ink); cursor:pointer;
+    background:var(--gold-bright); color:var(--ink);
+    font-size:14.5px; font-weight:900; letter-spacing:1px;
+    box-shadow:3px 3px 0 var(--res-accent, var(--crimson));
+  }
+  .btn-retry{
+    flex:1; padding:14px 0; border-radius:24px; cursor:pointer;
+    background:var(--res-accent, var(--wine)); border:3px solid var(--ink); color:#fff;
+    font-size:14.5px; font-weight:900; letter-spacing:1px;
+    box-shadow:3px 3px 0 var(--res-accent2, var(--acid));
+  }
+
+  /* ---------- POSTER MODAL ---------- */
+  #posterModal{
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:50;
+    align-items:center; justify-content:center; flex-direction:column; padding:20px;
+  }
+  #posterModal.active{display:flex;}
+  #posterCanvas{max-width:90vw; max-height:75vh; border-radius:10px; box-shadow:0 20px 50px rgba(0,0,0,0.5);}
+  .poster-tip{color:#fdf8f0; font-size:13px; margin-top:16px; opacity:0.85;}
+  .poster-close{
+    margin-top:18px; background:rgba(253,248,240,0.12); color:#fdf8f0; border:1px solid rgba(253,248,240,0.3);
+    padding:10px 28px; border-radius:20px; font-size:13px; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- COVER -->
+  <section class="screen active" id="cover">
+    <div class="kicker">NOVEL PERSONA TEST</div>
+    <div class="cover-title">
+      <span class="cchar" style="color:#ff2ec1;">测</span><span class="cchar" style="color:#fff200;">测</span><span class="cchar" style="color:#00e5ff;">你</span><span class="cchar" style="color:#ff5e00;">的</span><br>
+      <span class="cchar" style="color:#c6ff00;">小</span><span class="cchar" style="color:#9e4cf0;">说</span><span class="cchar" style="color:#ff2ec1;">人</span><span class="cchar" style="color:#10e0c6;">设</span><span class="cchar" style="color:#fff200;">是</span><span class="cchar" style="color:#ff3d3d;">什</span><span class="cchar" style="color:#39ff14;">么</span>
+    </div>
+    <div class="deco-line"></div>
+    <div class="cover-desc">命运早就给每个人写好了剧本身份。<br>22个问题，测出你天生注定的小说人设。</div>
+    <button class="btn-start" id="startBtn">开始测算命运</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz">
+    <div class="quiz-top">
+      <div class="quiz-progress-row">
+        <button class="quiz-back" id="backBtn">‹ 上一题</button>
+        <span class="quiz-step" id="stepLabel">1 / 22</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="q-wrap">
+      <div class="q-text" id="qText"></div>
+      <div id="optList"></div>
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section class="screen" id="loading">
+    <div class="load-ring"></div>
+    <div class="load-text" id="loadText">正在推算你的命格剧本…</div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="result">
+    <div class="res-wrap">
+      <div class="res-prefix">你的小说人设是</div>
+      <div class="res-name" id="resName"></div>
+      <div class="res-tags" id="resTags"></div>
+      <div class="res-divider"></div>
+      <div class="res-body" id="resBody"></div>
+      <div class="res-scene-box">
+        <div class="res-scene-label">场景小剧场</div>
+        <div id="resScene"></div>
+      </div>
+      <div class="res-quote" id="resQuote"></div>
+      <div class="res-extra-grid">
+        <div class="res-extra-card">
+          <div class="res-extra-label">天选CP</div>
+          <div class="res-extra-name" id="resMatchName"></div>
+          <div id="resMatchReason"></div>
+        </div>
+        <div class="res-extra-card">
+          <div class="res-extra-label">雷点提示</div>
+          <div id="resWarning"></div>
+        </div>
+      </div>
+      <div class="res-sub-title">身份延伸 / CAREER</div>
+      <div class="res-careers" id="resCareers"></div>
+      <div class="res-sub-title">人格数值 / STATS</div>
+      <div id="resStats"></div>
+      <div class="res-actions">
+        <button class="btn-poster" id="posterBtn">生成专属海报</button>
+        <button class="btn-retry" id="retryBtn">重新测一次</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- POSTER MODAL -->
+<div id="posterModal">
+  <canvas id="posterCanvas" width="900" height="1780"></canvas>
+  <div class="poster-tip" id="posterTip">长按图片保存到相册</div>
+  <button class="poster-close" id="posterCloseBtn">关闭</button>
+</div>
+
+<script>
+const RESULTS = {"t1": {"name": "清冷孤傲的隐藏豪门继承人", "tags": ["深藏不露", "不近人情", "一出场就赢"], "body": "你这人吧，属于那种走在路上没人敢随便搭话的类型，倒不是长得多吓人，是那种生人勿近的气场太足了。家底其实深到离谱，但你从来不主动剧透，朋友圈三年不发一条，微信余额截图能吓死同事。你不是清高，你是真的懒得演——演有钱、演谦虚、演热情，都太费电。别人靠关系挤破头上桌，你靠血脉天生躺赢，但你连躺赢这件事都懒得吹。唯一的bug是，你对在意的人会突然松懈下线，从高岭之花秒变人形跟屁虫，反差大到让人想报警。总之你这人设的精髓就是：低调到地心，一旦上线就是地表最强，平时省电模式，关键时刻满血复活。", "scene": "深夜便利店，你穿着家居服去买关东煮，收银小哥多看了你一眼说这表挺好看，你笑笑没解释——那块表够买下这条街。结账后顺手把找零塞进门口流浪猫的碗里，转身走进黑夜，活像偶像剧片头，但你自己一点都没意识到。", "careers": ["隐世集团接班人", "神秘投资人", "孤儿院匿名捐助人", "深夜便利店常客", "低调买楼大户", "退役学霸"], "stats": {"团宠值": 3, "黑化指数": 4, "玄学体质": 9, "装死值": 10, "撩人系数": 6, "逼格值": 10}, "colors": {"bg": "#f0c1c1", "accent": "#10c64d", "accent2": "#754cf0"}, "quote": "我没有故事，我只是懒得讲。", "warning": "雷点：被人套近乎打探家底，会被你直接已读不回。", "match_key": "t23", "match_reason": "两个人都是嘴笨心热的类型，安静地凑一起反而很合拍。", "match_name": "古早纯爱的失忆少爷"}, "t2": {"name": "病娇深情的财阀大少爷", "tags": ["偏执到骨子里", "占有欲拉满", "温柔是假象"], "body": "你爱一个人的方式，外人看着就是好家伙这是恋爱还是软禁。你嘴上说尊重对方自由，手机里却装了三个不同的关心提醒——天气、心情、有没有回我消息。别人觉得你深情，其实你自己心里门清：这不是深情，这是占有欲在硬装绅士。你从小什么都不缺，缺的就是被分享这种概念，所以喜欢上一个人，你的第一反应不是开心，是紧张——紧张这个人会不会被别人抢走。你会用钱、用时间、用全部资源去把对方圈在你的安全范围内，温柔得过分，执念得离谱。说白了，你的爱情观就是甜品店和监控室的混合体，又上头又有点危险，但谁都拦不住自己往里跳，跳进去就别想轻易出来了。", "scene": "凌晨两点你给对象发了第八条消息没回，你盯着已读不回的对话框坐了十分钟，最后冷静地打开后台调出了对方的实时定位——然后又默默关掉了，告诉自己再忍一下。这种自我拉扯，你每周都要来个三五回，次次都说这是最后一次。", "careers": ["家族集团太子爺", "地下拍卖会VIP", "私人飞机常驻客", "深夜发消息小能手", "跟踪式关心专业户", "前任黑名单制造机"], "stats": {"团宠值": 8, "黑化指数": 7, "玄学体质": 5, "装死值": 3, "撩人系数": 9, "逼格值": 7}, "colors": {"bg": "#f0cdc1", "accent": "#10c67a", "accent2": "#9e4cf0"}, "quote": "你不用爱我，但你只能被我爱。", "warning": "雷点：消息已读不回超过十分钟，内心警报已经拉满。", "match_key": "t6", "match_reason": "一个执念到底，一个心计到底，刚好能接住对方的阴暗面。", "match_name": "重生归来的复仇千金"}, "t3": {"name": "沙雕逗比的扮猪吃虎富二代", "tags": ["嘴上没正形", "关键时刻封神", "谁都不知道他真实身价"], "body": "你活得跟个普通人没两样，甚至更普通——吃路边摊能吃出幸福感，砍价能砍出快乐，谁看了都觉得你是个穷开心的快乐源泉。结果一遇到大事，你随手打个电话，对面立刻好的老板马上办，全场瞬间安静。你不是装穷，你是真的懒得活成有钱人那个样子，西装革履多累啊，不如趿拉着拖鞋啃煎饼自在。你身边人一开始都不知道你的真实身价，知道后第一反应都是好家伙原来你早就能解决，还让我们瞎忙活半天。你的快乐很简单：好吃的、好玩的，加上偶尔在别人惊掉下巴的时候露出那种其实没什么大不了的表情。低调这件事，你是真低调，不是装的，因为装太累了。", "scene": "聚餐结账时你装模作样地翻包说没带钱包，朋友们准备AA凑钱，你突然笑出声，掏出手机一键扫码买下了整条街的奶茶送给路过的陌生人，朋友一脸这人是不是有点问题的表情看着你，你回了句：开心就好，别想太多。", "careers": ["隐藏富三代", "地摆摊体验官", "夜市扛把子", "随手砸钱救场人", "被低估的合伙人", "相亲市场隐藏王炸"], "stats": {"团宠值": 9, "黑化指数": 1, "玄学体质": 8, "装死值": 9, "撩人系数": 5, "逼格值": 6}, "colors": {"bg": "#f0d9c1", "accent": "#10c6a8", "accent2": "#c74cf0"}, "quote": "穿这么糟糕，是为了考验大家的眼光。", "warning": "雷点：有人因为外表轻视你的朋友，你会瞬间收起嘻哈脸。", "match_key": "t17", "match_reason": "一个装穷一个炫富，凡尔赛碰撞出奇怪的快乐。", "match_name": "嚣张跋扈的财阀千金"}, "t4": {"name": "邪魅狷狂的地下拳王", "tags": ["一身反骨", "规矩是给别人定的", "笑里全是杀气"], "body": "你这个人，规矩对你来说就是参考意见，从不解释自己为什么这么狂，因为你早就习惯了——拳头说话，比嘴硬好用得多。你身上的伤口比朋友圈点赞还多，但你从不喊疼，因为喊疼这件事，对你来说比认输还丢人。别人怕你的不只是力量，更是那种我赢定了的笑——笑得轻松，但全场都知道接下来要出事。你不混圈子，你混的是危险，你不交朋友，你交的是命。但偏偏你这种亡命之徒身上，藏着一种说不清的浪漫——你愿意为了一个人破例守规矩，那是你这辈子唯一妥协的时刻。狠归狠，可一旦认定，你的命都能押上去，这点谁也劝不动你。", "scene": "比赛结束后你浑身是伤地走出擂台，看到角落里一个人安静地等你，你立马收起一身凶悍，弯下腰轻声问疼吗刚才那一下吓到你了没，台下还在喊你名字的粉丝完全没看到你这一面，只有那个人知道。", "careers": ["地下擂台常胜将军", "黑市规则制定者", "夜店包场常客", "纹身店VIP", "机车收藏家", "街头传说级人物"], "stats": {"团宠值": 4, "黑化指数": 8, "玄学体质": 6, "装死值": 5, "撩人系数": 8, "逼格值": 8}, "colors": {"bg": "#f0e5c1", "accent": "#10b7c6", "accent2": "#f04cf0"}, "quote": "规矩是我定的，不服你来试试。", "warning": "雷点：被人当众否定实力，下一秒就准备动手。", "match_key": "t15", "match_reason": "两个气场怪物碰一起，谁都不服谁，但谁都打不过谁，挺刺激。", "match_name": "万人之上的暗夜女王"}, "t5": {"name": "不食人间烟火的仙界帝姬", "tags": ["自带天选光环", "人间一切与我无关", "一开口就是仙气"], "body": "你给人的感觉永远是她好像没怎么活在地球上。吵架、内卷、抢资源这些事跟你完全沾不上边，你只是淡淡地飘过，仿佛凡间的喧闹都跟你隔着一层柔光滤镜。你说话慢、笑得浅，但偏偏全场最抢手的资源、最难抢的机会，最后都莫名其妙落到你手里——不是你抢的，是命运自己塞过来的。别人为了上桌挤破头，你连凳子都没找就直接被安排坐到了主位。你不刻意，不努力营业，就是这么云淡风轻地存在着，结果偏偏成了所有人仰望的天选锦鲤本体。仙气这种东西，你不是装的，是真懒得跟人间较劲，较劲多没意思。", "scene": "抽奖活动你随手扫了个码，连奖品名字都没看清，结果被宣布中了头奖。主持人激动地让你说几句感言，你愣了两秒说哦谢谢，转头继续和朋友聊别的，那种淡定让全场都开始相信玄学这件事。", "careers": ["仙界编外人员", "人间观光客", "自带滤镜的存在", "岁月静好代言人", "天选锦鲤本体", "云端常驻VIP"], "stats": {"团宠值": 10, "黑化指数": 1, "玄学体质": 10, "装死值": 6, "撩人系数": 7, "逼格值": 9}, "colors": {"bg": "#f0f0c1", "accent": "#1089c6", "accent2": "#f04cc7"}, "quote": "凡间的事，让凡人去操心吧。", "warning": "雷点：被迫参与办公室政治抢资源，整个人会瞬间死机。", "match_key": "t10", "match_reason": "仙气配古风，气质莫名契合，像同一个剧本走出来的男女主。", "match_name": "神秘莫测的古武世家最后传人"}, "t6": {"name": "重生归来的复仇千金", "tags": ["带着记忆杀回来", "笑容越甜心越黑", "旧账一笔笔算"], "body": "你这人活得特别有目的性，每一步都像在下一盘很大的棋。曾经被人坑过、被人看轻过的账，你一笔一笔都记着，但你从不当场翻脸——翻脸太掉价，你更喜欢笑着把局布好，等对方自己一步步走进去。别人觉得你变了，从前那个软乎乎的你哪去了，其实你心里清楚：那个软乎乎的你早就死在了上一次教训里，这次睁眼，你换了一个活法。你学东西特别快，演技在线，能在饭桌上谈笑风生，转身就能把整盘局重新洗牌。你不是为了报复而活，你是终于学会了凡事提前留三分手，这种清醒，狠是狠，但谁让以前太多人欺负过你了，账总得有人来还。", "scene": "公司年会上，曾经踩过你的人笑着上台敬酒，你举杯回敬，笑容比谁都甜，敬完酒转身就让助理把那人主导的项目方案彻底换掉——明天他就会知道，这杯酒喝的到底是什么滋味。", "careers": ["豪门归来当家人", "商战翻盘专家", "暗中布局达人", "旧情终结者", "复仇剧本女主", "二次人生总策划"], "stats": {"团宠值": 5, "黑化指数": 9, "玄学体质": 7, "装死值": 8, "撩人系数": 6, "逼格值": 8}, "colors": {"bg": "#e5f0c1", "accent": "#105cc6", "accent2": "#f04c9e"}, "quote": "这一世，我不会再当软柿子。", "warning": "雷点：被同一个人坑第二次，绝交速度比谁都快。", "match_key": "t2", "match_reason": "互相能接住对方的偏执和心计，谁也不嫌谁麻烦。", "match_name": "病娇深情的财阀大少爷"}, "t7": {"name": "高岭之花般的全能天才科学家", "tags": ["智商压制全场", "感情绝缘体", "一开口就是降维打击"], "body": "你脑子里转的全是别人看不懂的东西，公式、数据、变量，这些比人情世故对你来说简单太多。你不太擅长寒暄，也懒得费力气去维持那种表面客气，所以很多人觉得你冷、觉得你高不可攀。其实你只是把所有的耐心都用在了解题上，留给闲聊的额度真的不多。你看世界的方式跟别人不太一样，别人觉得难的，你三两步就能算明白；别人觉得简单的人情世故，你反而要琢磨很久才想通。你不是没有感情，你是把感情也当成一个变量在研究，一旦真正被某个人解出了答案，那种死心眼程度，能把所有人都吓一跳，谁也想不到你会有这一面。", "scene": "组会上你三句话点破了别人卡了一周的难题，全场鸦雀无声，散会后却因为不知道怎么回复同事的生日祝福消息，对着手机屏幕认真思考了十分钟，最后憋出一句谢谢，收到。", "careers": ["实验室隐藏大佬", "诺奖候选常驻嘉宾", "跨学科降维打击者", "深夜咖啡续命选手", "社恐型学术明星", "解题速度世界纪录保持者"], "stats": {"团宠值": 4, "黑化指数": 2, "玄学体质": 8, "装死值": 7, "撩人系数": 5, "逼格值": 9}, "colors": {"bg": "#d9f0c1", "accent": "#102ec6", "accent2": "#f04c75"}, "quote": "感情这种变量，我还在计算。", "warning": "雷点：有人在你专注解题时不停打扰闲聊。", "match_key": "t22", "match_reason": "一个搞学术一个搞实务，凑一起效率高到离谱。", "match_name": "自带BGM的霸总秘书"}, "t8": {"name": "双重人格的腹黑顶级Alpha", "tags": ["表面温和内核狠", "永远比你多想三步", "笑着把你套路进局里"], "body": "你这人，谁都觉得好相处，因为你从来不会让人下不来台，说话留余地，做事讲分寸，体面到几乎让人忘了你其实心里早就过了好几遍盘。你不轻易表态，因为表态意味着暴露底牌，而你向来喜欢让别人先出牌再决定怎么接。你的腹黑不是恶意，是一种习惯性的自我保护——比别人多想三步，才能确保自己永远不吃亏。外人眼里你温和绅士，懂你的人才知道，你脑子里那张棋盘有多复杂，每一步都有备用方案。你愿意把套路用在大局上，却很少用在真正在意的人身上，因为对那个人，你反而希望简单一点，哪怕你自己也不太擅长怎么去简单。", "scene": "谈判桌上你笑着给对方倒茶，看似随意聊了几句家常，半小时后对方才反应过来，自己已经在不知不觉中签下了对你方更有利的条款——你只是端着茶杯，礼貌地笑着，什么都没说破，也没必要说破。", "careers": ["顶级谈判代表", "商业暗局操盘手", "表面绅士实则狠人", "社交场全胜选手", "隐藏决策核心", "读心式相处达人"], "stats": {"团宠值": 5, "黑化指数": 7, "玄学体质": 6, "装死值": 9, "撩人系数": 9, "逼格值": 8}, "colors": {"bg": "#cdf0c1", "accent": "#1f10c6", "accent2": "#f04c4c"}, "quote": "我什么都没说，但你已经按我的意思做了。", "warning": "雷点：被人看穿套路还反将一军，会让你失眠想很久。", "match_key": "t19", "match_reason": "两个心眼最多的人在一起，互相算计也互相服气。", "match_name": "心思缜密的隐藏军火商"}, "t9": {"name": "一身正气的正道之光特警", "tags": ["守规矩的狠人", "对坏人零容忍", "靠谱到让人安心"], "body": "你这人，规矩刻进了骨子里，是非黑白分得特别清楚，绝不会因为对方是谁就睁一只眼闭一只眼。别人觉得你死板，你心里只觉得：对的事就要做，错的事就要拦，没什么好商量的余地。你从不是那种喊口号的人，遇到事第一反应永远是冲上去，而不是先想自己会不会吃亏。这种性格让你吃过不少苦，背过不少锅，但你从没后悔过当那个多管闲事的人。你护着的人，会觉得特别安心，因为你这人说到做到，从不画饼；你瞪过的人，多少都得收着点，因为你不是吓唬，是真敢动手解决问题。土归土，但这种正义感，是真的让人佩服又安心，谁身边有这种朋友都得说一句值了。", "scene": "深夜街角有人想耍流氓抢手机，你路过直接一个箭步冲上去把人按在地上报警，事后失主吓得说不出话，你拍拍灰说了句以后晚上注意点啊，转身该干嘛干嘛去了，跟没事人一样。", "careers": ["一线缉毒先锋", "正义代言人", "靠谱型救场担当", "纪律部队标杆", "邻里安全感来源", "剧本里永远的好人卡持有者"], "stats": {"团宠值": 7, "黑化指数": 2, "玄学体质": 4, "装死值": 2, "撩人系数": 6, "逼格值": 7}, "colors": {"bg": "#c1f0c1", "accent": "#4d10c6", "accent2": "#f0754c"}, "quote": "对的事，不用商量。", "warning": "雷点：看到有人欺负弱小却没人管，立刻原地变身。", "match_key": "t11", "match_reason": "一个负责打坏人，一个负责救伤员，正能量双人组。", "match_name": "温柔强大的全能天才医生"}, "t10": {"name": "神秘莫测的古武世家最后传人", "tags": ["隐世高人", "出手就是绝学", "身份是个谜"], "body": "你打小练的不是兴趣班，是真功夫，家族的传承走到你这一代只剩你一个人扛着，这份重量旁人根本理解不了。你平时低调到几乎让人忘记你的存在，话不多，朋友圈常年不更新，看起来就是个普通人，混在人群里完全不起眼。可一旦真出了事，你出手那一下，全场目瞪口呆——别人靠装备、靠人脉解决问题，你靠的是十几年闷头练出来的真本事。你的故事，按理说应该被写成传奇小说，可你自己懒得提，觉得没什么好说的，毕竟那些苦练的日夜，早就成了你身体的一部分，不用挂在嘴上。你不需要证明什么，你只是默默把家族的东西守住了，这一点，比什么都重要。", "scene": "朋友聚会突然遇到流氓闹事，你站起来轻轻拍了下肩膀，对方整个人就飞出去摔在地上，全场愣住，你重新坐下端起茶杯说继续刚才说到哪了，仿佛什么都没发生过，气都没喘乱一下。", "careers": ["隐世武学传人", "深山闭关常驻嘉宾", "暗中保镖型人物", "古宅守护者", "绝学唯一继承人", "低调到爆的高手"], "stats": {"团宠值": 4, "黑化指数": 3, "玄学体质": 9, "装死值": 10, "撩人系数": 5, "逼格值": 9}, "colors": {"bg": "#c1f0cd", "accent": "#7a10c6", "accent2": "#f09e4c"}, "quote": "这点小场面，不用我出手。", "warning": "雷点：有人想动你守护的东西，你会瞬间收起低调。", "match_key": "t5", "match_reason": "仙气配古风，气质莫名契合，像同一个剧本走出来的男女主。", "match_name": "不食人间烟火的仙界帝姬"}, "t11": {"name": "温柔强大的全能天才医生", "tags": ["救人于无形", "说话能治愈半条命", "谁都想被你接诊"], "body": "你这人手稳心也稳，再棘手的事到了你这儿，总能找到办法，不慌不忙。你说话声音不大，但莫名让人安心，好像只要你在场，事情就一定能挺过去。你见过太多生死离别，所以比一般人更懂得活着这件事的分量，对人多了一份温柔，也多了一份较真。别人觉得你像天使，你只是觉得，多救一个就值了，熬过去的那些通宵都算数。你不喜欢被夸厉害，因为对你来说，那不是厉害，是本来就该做的事，没什么值得拿出来说的。你这人设最矛盾的地方在于：工作上你雷厉风行，分秒必争，生活里你却笨拙得不行，连给自己点份外卖都要纠结半天选不出来。", "scene": "急诊室凌晨三点，你刚结束一场抢救，靴子上还沾着血迹，转身却被同事问要不要喝口热水，你愣了两秒才反应过来说谢谢，那种从死神手里抢人的疲惫和这一句简单的关心形成的反差，让旁边的人莫名想哭。", "careers": ["全能型主刀医生", "深夜急诊室常驻", "医学奇迹缔造者", "温柔型职场救火队", "隐藏世家继承人兼医生", "行走的安全感来源"], "stats": {"团宠值": 7, "黑化指数": 1, "玄学体质": 6, "装死值": 5, "撩人系数": 8, "逼格值": 7}, "colors": {"bg": "#c1f0d9", "accent": "#a810c6", "accent2": "#f0c74c"}, "quote": "再撑一下，我们都还有办法。", "warning": "雷点：看到有人放弃自己的健康，会破例发火。", "match_key": "t9", "match_reason": "一个负责打坏人，一个负责救伤员，正能量双人组。", "match_name": "一身正气的正道之光特警"}, "t12": {"name": "张扬高调的顶级顶流明星", "tags": ["自带聚光灯", "出场就是焦点", "嘴硬心软的矛盾体"], "body": "你走到哪里，目光都会跟着走，这不是凡尔赛，是写在你身上的事实。你早就习惯了被议论、被放在镜头下检视，台上你永远游刃有余，气场拉满，知道怎么调动全场情绪。但私底下的你，其实有点笨拙，甚至有点社恐，只是这份真实从来没人信，因为你的形象太耀眼了，根本不像会有这些普通毛病。你嘴上永远不肯认输，遇到争议第一反应是怼回去，可心里在意的那几个人，你比谁都怕让他们失望，会偷偷在意很久。你这人设最大的反差就是：台上光芒万丈，台下却像个长不大的小孩，渴望被真正理解，而不是被仰望，但这话你打死也不会说出口。", "scene": "演唱会结束后台你瘫坐在椅子上，妆都花了，助理递给你一瓶水，你小声说了句今天观众好用力啊，眼睛亮亮的，跟舞台上那个收割全场尖叫的人完全是两个状态，没人见过你这一面。", "careers": ["顶级流量本人", "舞台焦点收割机", "热搜常驻嘉宾", "镜头感拉满型选手", "粉丝团团宠本体", "隐藏的暖心人设"], "stats": {"团宠值": 9, "黑化指数": 3, "玄学体质": 7, "装死值": 3, "撩人系数": 9, "逼格值": 9}, "colors": {"bg": "#c1f0e5", "accent": "#c610b7", "accent2": "#f0f04c"}, "quote": "镁光灯下我闪闪发光，私下我连泡面都煮不好。", "warning": "雷点：私下的努力被说成靠运气，会瞬间炸毛。", "match_key": "t18", "match_reason": "两个自带主角光环的人，谁都不服谁当配角。", "match_name": "命格逆天的穿越女帝"}, "t13": {"name": "内核疯批的隐世毒医", "tags": ["治病和下毒一样在行", "笑得越温柔越要小心", "规矩是用来打破的"], "body": "你这人很矛盾——一手能救命，一手也能要命，分寸全在你心里那根弦上拿捏着。你不按常理出牌，因为你早就活成了自己的规则，别人觉得医术该有规矩，你觉得规矩是给没本事的人定的，跟你没什么关系。你笑起来特别温柔，但懂你的人都知道，那种温柔里藏着危险，被你盯上的人，基本命运就交出去了，挣都挣不脱。你不轻易出手，但出手就一定有目的，没有废话，也不需要解释。你护着的人，能享受你毫无保留的温柔；惹到你的人，会发现你笑着说话比谁翻脸都可怕。这种反差感，让你成了所有人又怕又上瘾的存在，明知危险却忍不住靠近。", "scene": "病人家属来求药，你慢条斯理地配着方子，顺口问了句你确定要这个，对方点头你才继续，配完药末了你补了一句别用错地方，语气温柔得不像在暗示什么，但那句话的分量，懂的人都懂。", "careers": ["隐世毒医兼救命恩人", "地下医馆掌门人", "危险与治愈并存体", "黑白两道都怕的存在", "古方秘术传承人", "笑里藏针型大佬"], "stats": {"团宠值": 3, "黑化指数": 9, "玄学体质": 8, "装死值": 7, "撩人系数": 7, "逼格值": 8}, "colors": {"bg": "#c1f0f0", "accent": "#c61089", "accent2": "#c7f04c"}, "quote": "药我给你了，怎么用看你自己。", "warning": "雷点：有人怀疑你的医术或动机，笑着也要让他后悔。", "match_key": "t24", "match_reason": "黑化美学的天选配对，气场一致，谁也不需要伪装成好人。", "match_name": "命中带煞的天选反派"}, "t14": {"name": "表里不一的豪门弃子", "tags": ["被低估的逆袭体", "伤痛全憋着", "靠自己杀回顶端"], "body": "你曾经被放弃过，被当成不值一提的存在，那种眼神和话语你这辈子都不会忘。但你偏偏不信那套被放弃了就该认命的剧本，你把所有的不甘都憋在心里，转头自己一步一步杀回该有的位置，从没指望谁来帮你。你嘴上永远说不在乎，心里却比谁都要争一口气，因为你知道，解释没用，只有结果能堵住所有质疑的嘴。你不是没受过伤，你只是学会了把伤口藏起来继续往前走，疼也得自己消化。等你真正站上去的那天，曾经轻视你的人，会发现自己说过的每一句话，都成了打在自己脸上的回旋镖。这种逆袭，土归土，但是真的让人佩服得不行。", "scene": "家族聚会上曾经看不起你的亲戚笑着问你最近怎么样，你笑着报出一个让全场安静的数字，对方脸色瞬间变了，你转身去拿了杯酒，心里只觉得：这一刻，等了太久了，值。", "careers": ["逆袭型继承人", "白手起家典范", "隐藏实力派", "低调反杀专家", "曾被低估如今封神", "独自扛过所有的狠人"], "stats": {"团宠值": 4, "黑化指数": 6, "玄学体质": 6, "装死值": 8, "撩人系数": 6, "逼格值": 7}, "colors": {"bg": "#c1e5f0", "accent": "#c6105c", "accent2": "#9ef04c"}, "quote": "当年看不起我的人，记好这张脸。", "warning": "雷点：被人翻旧账嘲笑当年的落魄，瞬间黑化。", "match_key": "t20", "match_reason": "两个逆袭系的人最懂彼此的不甘和拼命。", "match_name": "天生反骨的废柴觉醒者"}, "t15": {"name": "万人之上的暗夜女王", "tags": ["气场杠杠的", "不服就干", "谁都得给三分面子"], "body": "你一进场气压就会往下降，不是你刻意为之，是你身上的气场天生压人，谁都不由自主地收着点声音。你不需要谁的认可，因为你早就是自己世界的中心，别人怎么看你，从来不在你的考虑范围内，浪费时间。你说话不绕弯子，强势是你的母语，看不顺眼直接表态，绝不藏着掖着，活得特别痛快。但你护短的程度也是顶级的，谁敢动你在意的人，你能把场子直接掀翻，不留情面。你这种气场，乍一看让人害怕，相处久了才发现，你只是把自己说了算这件事刻进了骨子里，从不需要别人替你做决定。土归土，但这种霸气，理直气壮得让人没法反驳，反驳了也没用。", "scene": "饭局上有人故意给你的朋友下套使绊子，你不动声色听完全程，等对方说完才慢慢开口，三句话就把局面反转到对方下不来台，全场都安静了，你端起酒杯笑着说继续吃啊，别浪费菜。", "careers": ["暗夜场域掌权者", "商界一姐", "不服来辩型领袖", "自带气压的存在", "护短型大姐头", "谁都不敢轻易招惹的狠人"], "stats": {"团宠值": 5, "黑化指数": 6, "玄学体质": 7, "装死值": 4, "撩人系数": 8, "逼格值": 10}, "colors": {"bg": "#c1d9f0", "accent": "#c6102e", "accent2": "#75f04c"}, "quote": "我说了算，这件事没有第二个声音。", "warning": "雷点：有人想替你做决定，下一句就是退退退。", "match_key": "t4", "match_reason": "两个气场怪物碰一起，谁都不服谁，但谁都打不过谁，挺刺激。", "match_name": "邪魅狷狂的地下拳王"}, "t16": {"name": "痴情执拗的将军遗孤", "tags": ["一诺千金", "认定了就是一辈子", "外冷内炽热"], "body": "你从小没人宠着，早早学会了把感情藏得很深，不轻易表露出来，怕被人看出软弱。可一旦你认定一个人，那就是认定一辈子的事，绝不会轻易松手，哪怕对方一直没察觉到你的心意。你话不多，行动却很多——别人靠嘴说爱，你靠十年如一日的守候去证明，你信的不是甜言蜜语，是日积月累的陪伴和不离开。外表看你是个不苟言笑的人，内里却藏着死心眼到让人心疼的执拗，认定的事九头牛都拉不回来。这种爱情观，老套是老套，可正因为这份不变，才让人觉得格外踏实，格外被记住，哪怕过了很多年也忘不掉。", "scene": "十年后你们再见面，对方都不太记得当年的细节了，你却能准确说出对方当年喜欢的口味、习惯，甚至当年没送出去的那份礼物你一直留着，递过去的时候，你只是说了句刚好路过，给你带的。", "careers": ["边关守将后人", "沉默寡言的守护者", "十年如一日型暗恋本体", "行动派深情代表", "家国情怀继承人", "外冷内热典型"], "stats": {"团宠值": 3, "黑化指数": 3, "玄学体质": 6, "装死值": 9, "撩人系数": 6, "逼格值": 7}, "colors": {"bg": "#c1cdf0", "accent": "#c61f10", "accent2": "#4cf04c"}, "quote": "我等的不是消息，是你。", "warning": "雷点：被在意的人当场拒绝，但绝不会当场表现出来。", "match_key": "t21", "match_reason": "一个外冷内热一个外废内强，反差感谁都猜不透谁。", "match_name": "表面颓废的隐藏特工"}, "t17": {"name": "嚣张跋扈的财阀千金", "tags": ["不可一世的大小姐", "说翻脸就翻脸", "心软只对自己人"], "body": "你从小被宠到没边，说话从来不绕弯子，看不顺眼直接甩脸色，谁都拿你这种直来直去没办法，也懒得跟你客气。别人觉得你嚣张，你只觉得这才是正常状态——凡尔赛是你的母语，谦虚反而需要重新学习一下。但你对真正在意的人，会偷偷把所有的娇气换成认真守护，表面飞扬跋扈，心里其实比谁都怕失去那几个真正掏心窝子对你好的人，怕得要命但绝不会说出来。你嘴硬归嘴硬，但谁要是真遇到难处，你绝对是第一个冲出去摆平事情的人，事后还要装作不在意地说一句这有什么大不了的。", "scene": "朋友因为公司的事被刁难，你二话不说直接打了几个电话过去，语气强硬地把事情摆平，朋友感激地想说谢谢，你却挥挥手说少废话，吃饭去，转身已经在想晚上吃什么了，仿佛什么都没发生。", "careers": ["集团独生千金", "社交场扛把子", "敢说敢做型大小姐", "宠粉式护短本体", "商场试衣间常驻VIP", "口嫌体正直典范"], "stats": {"团宠值": 9, "黑化指数": 4, "玄学体质": 6, "装死值": 3, "撩人系数": 8, "逼格值": 8}, "colors": {"bg": "#c1c1f0", "accent": "#c64d10", "accent2": "#4cf075"}, "quote": "凡尔赛不是装的，是基本陈述事实。", "warning": "雷点：自己人被欺负，你会比对方更先翻脸。", "match_key": "t3", "match_reason": "一个装穷一个炫富，凡尔赛碰撞出奇怪的快乐。", "match_name": "沙雕逗比的扮猪吃虎富二代"}, "t18": {"name": "命格逆天的穿越女帝", "tags": ["自带系统光环", "走哪都能开局即赢", "谁挡道谁倒霉"], "body": "你睁眼发现自己活进了另一个世界，按理说该慌得不行，结果你比谁都淡定，连一秒钟的迷茫都省了。你也说不清是系统还是玄学，反正命运总在最关键的时刻偏向你这边，别人步步惊心，你一路开挂，挡你道的人最后全都成了你的垫脚石。你不觉得这是运气好，你觉得这本来就是你的剧本——天选这个词，说的就是你，没什么好意外的。别人苦哈哈算计半天的事，你随手一动就解决了，连你自己都觉得有点离谱，但既然来了，那就既来之则安之，反正怎么走最后都是赢，不用替自己捏把汗。", "scene": "公司临时抽签决定谁去出差，全公司就你一个人没参与抽签讨论，结果系统随机分配偏偏点到你，你还没反应过来，同事们已经开始喊果然是你，仿佛这是早就写好的剧情，没人觉得意外。", "careers": ["平行世界主角本体", "自带外挂选手", "逆天改命典范", "玄学体质代言人", "走哪赢哪型存在", "命运亲女儿"], "stats": {"团宠值": 7, "黑化指数": 5, "玄学体质": 10, "装死值": 4, "撩人系数": 7, "逼格值": 9}, "colors": {"bg": "#cdc1f0", "accent": "#c67a10", "accent2": "#4cf09e"}, "quote": "我也不知道为什么是我，但既然是我了。", "warning": "雷点：被强行解释命运逻辑，你只会更迷惑。", "match_key": "t12", "match_reason": "两个自带主角光环的人，谁都不服谁当配角。", "match_name": "张扬高调的顶级顶流明星"}, "t19": {"name": "心思缜密的隐藏军火商", "tags": ["信息全在掌控中", "看似闲散实则布局", "安全感来自于狠"], "body": "你说话慢，动作也慢，看起来悠闲得很，仿佛什么都不在乎，但实际上你脑子里早就把局都布好了，每一步都算清楚了结果再行动。你不喜欢冒险，因为你的安全感来自于我已经提前准备好了所有可能性，没有什么能让你真的措手不及。别人靠拼劲，你靠算计；别人靠运气，你靠提前埋好的后手，永远比对手多走一步。你的危险不在表面，而在你永远比对手多看一步的从容——这种从容，让人莫名觉得安心，又莫名觉得后背发凉，说不清是该信任还是该警惕。你不是冷血，你只是把感情也当成一种风险变量来管理，对真正信任的人，你愿意撤掉所有的防备。", "scene": "朋友突然有难，慌慌张张来找你帮忙，你听完只是慢悠悠点了根烟说这事三天前我就猜到了，然后从抽屉里拿出一份早就准备好的方案，朋友看着目瞪口呆，你云淡风轻地说刚好顺手，不算什么。", "careers": ["隐藏资源掌控者", "信息暗网常驻大佬", "提前布局型谋士", "表面闲散实则狠人", "安全感制造机", "永远多算一步的存在"], "stats": {"团宠值": 4, "黑化指数": 7, "玄学体质": 7, "装死值": 10, "撩人系数": 6, "逼格值": 8}, "colors": {"bg": "#d9c1f0", "accent": "#c6a810", "accent2": "#4cf0c7"}, "quote": "三天前我就猜到了，刚好顺手。", "warning": "雷点：计划被打乱，但其实早有Plan C，所以也没那么慌。", "match_key": "t8", "match_reason": "两个心眼最多的人在一起，互相算计也互相服气。", "match_name": "双重人格的腹黑顶级Alpha"}, "t20": {"name": "天生反骨的废柴觉醒者", "tags": ["被全世界看轻过", "闷声干大事", "逆风翻盘专业户"], "body": "你曾是所有人嘴里不行的那个，被比较、被否定、被早早判定没什么出息，那种眼神你这辈子都记得清清楚楚，一辈子都忘不掉。可你心里那股不服输的劲从来没灭过，别人没看到的时候，你偷偷在补课、在练习、在硬熬，把所有的委屈都变成了往前冲的动力，一点都没浪费。你不喜欢解释，你只想用结果说话——等你真正觉醒的那一刻，所有人都得重新认识你，废柴这两个字从今天起跟你彻底没关系了，谁也别想再用这个词形容你。这种逆风翻盘，过程很丑，没人鼓掌，但结果真的很爽，爽到只有自己知道。", "scene": "曾经笑你不行的同学在同学会上看到你现在的样子，下巴都快惊掉了，你笑笑没多说什么，只是默默点了一杯当年自己舍不得喝的贵价咖啡，那种平静里藏着的爽感，只有自己知道是什么滋味。", "careers": ["逆风翻盘本体", "被低估的潜力股", "闷声努力型选手", "黑马代言人", "自证型逆袭者", "曾经的笑话如今的传奇"], "stats": {"团宠值": 5, "黑化指数": 3, "玄学体质": 6, "装死值": 5, "撩人系数": 5, "逼格值": 6}, "colors": {"bg": "#e5c1f0", "accent": "#b7c610", "accent2": "#4cf0f0"}, "quote": "等我觉醒那天，你们会重新认识我。", "warning": "雷点：被人当面说你不行，那句话会被你记一辈子当燃料。", "match_key": "t14", "match_reason": "两个逆袭系的人最懂彼此的不甘和拼命。", "match_name": "表里不一的豪门弃子"}, "t21": {"name": "表面颓废的隐藏特工", "tags": ["摆烂式伪装", "关键时刻判若两人", "危险都藏在懒散里"], "body": "你看起来吊儿郎当，能躺着绝不站着，睡到日上三竿，谁看了都觉得你这人没什么出息，得过且过混日子。其实你的懒散是经过精心设计的伪装，真正的你眼神锐利、出手干净，处理危机比谁都冷静利落，从不慌乱。你不喜欢暴露真实状态，因为低调才方便做事，所以你宁愿被误会成废柴，也不愿意解释自己到底在忙什么，省得麻烦。别人看到的是你瘫在沙发上的样子，能看穿你的人，才知道你身上藏着多少不能说的秘密——这种反差感，让你成了最容易被低估、又最容易让人后背发凉的存在，谁都猜不透你。", "scene": "公司聚会上你照常瘫在角落里玩手机，看起来全程划水，结果第二天大家才知道，昨晚那场突发的系统危机，是你半夜偷偷一个人在后台解决的，第二天照常瘫着，没人知道发生过什么，你也没打算说。", "careers": ["摆烂式潜伏特工", "伪装专业选手", "危机处理型隐藏王牌", "深夜出任务的咖啡续命人", "身份成谜的躺平大佬", "关键时刻封神本体"], "stats": {"团宠值": 6, "黑化指数": 5, "玄学体质": 7, "装死值": 10, "撩人系数": 7, "逼格值": 8}, "colors": {"bg": "#f0c1f0", "accent": "#89c610", "accent2": "#4cc7f0"}, "quote": "别看我躺着，事我都办完了。", "warning": "雷点：被发现真实身份或能力，第一反应是装傻继续摆烂。", "match_key": "t16", "match_reason": "一个外冷内热一个外废内强，反差感谁都猜不透谁。", "match_name": "痴情执拗的将军遗孤"}, "t22": {"name": "自带BGM的霸总秘书", "tags": ["业务能力天花板", "嘴硬腿快", "暗中操控全局"], "body": "你站在领导身后两步，表面看是配角，实际上整个局是你在背后撑着，没你这一切都得乱。文件你提前备好，危机你提前预判，老板都还没反应过来，你已经把事情解决完了，连汗都没出。别人觉得你只是个秘书，他们不知道，没有你，那个所谓的霸总早就翻车了不知道多少次，根本撑不到现在这种局面。你做事不喜欢张扬，习惯把功劳让出去，自己留在幕后默默推进，从不抢戏。这种全能和低调的反差，让你成了职场里最被低估、也最不可替代的那个人——真正的实权，从来不需要写在名片上炫耀。", "scene": "老板在会议上突然忘了关键数据，全场冷场尴尬到极点，你不动声色地把一张便签条推到他面前，他瞬间镇定自若地继续发言，事后没人知道，那场漂亮的发言，关键转折全靠你那张便签条撑住的。", "careers": ["全能型核心助理", "幕后真正大佬", "危机预判专业户", "低调到尘埃里的实权人物", "职场万能补丁", "隐藏的真正决策者"], "stats": {"团宠值": 5, "黑化指数": 3, "玄学体质": 6, "装死值": 8, "撩人系数": 7, "逼格值": 7}, "colors": {"bg": "#f0c1e5", "accent": "#5cc610", "accent2": "#4c9ef0"}, "quote": "老板，便签条已经放您面前了。", "warning": "雷点：功劳被抢但当事人不知好歹，下次就不再递便签条了。", "match_key": "t7", "match_reason": "一个搞学术一个搞实务，凑一起效率高到离谱。", "match_name": "高岭之花般的全能天才科学家"}, "t23": {"name": "古早纯爱的失忆少爷", "tags": ["记忆清零情感不清零", "一见你就莫名心动", "命运还是把你们绑在一起"], "body": "你失去了过去所有的记忆，可唯独对一个人的心动，没有被一起删掉，怎么删都删不掉。别人觉得这事挺离奇的，你却觉得理所当然——有些感觉，是刻在直觉里的，记忆删得掉，但身体不会忘。你正在重新认识这个世界，也在重新认识那个让你莫名想靠近的人，仿佛命运早就写好了剧本，只等你重新翻回这一页继续往下走。你不太擅长解释自己的感受，只是每次看到那个人，心跳都会不受控制地乱一下，这种说不清的熟悉感，比任何记忆都更真实，也更让你信服一些没道理可讲的事情。", "scene": "你在街角偶遇一个陌生人，对方愣住盯着你说你不记得我了，你心里突然一阵莫名的酸涨，明明什么都想不起来，眼眶却先红了，那种感觉，比记忆本身更让人相信，有些东西真的删不掉，删不干净。", "careers": ["失忆归来的少爷本体", "命运续写型男主", "心动先于记忆的存在", "古早言情剧标准款", "重逢剧情核心人物", "注定重新相遇的那类人"], "stats": {"团宠值": 6, "黑化指数": 2, "玄学体质": 8, "装死值": 4, "撩人系数": 8, "逼格值": 6}, "colors": {"bg": "#f0c1d9", "accent": "#2ec610", "accent2": "#4c75f0"}, "quote": "我不记得你，但我的心还记得。", "warning": "雷点：被强迫想起痛苦记忆，会比谁都先逃避。", "match_key": "t1", "match_reason": "两个人都是嘴笨心热的类型，安静地凑一起反而很合拍。", "match_name": "清冷孤傲的隐藏豪门继承人"}, "t24": {"name": "命中带煞的天选反派", "tags": ["黑化是迟早的事", "坏得有魅力", "谁都拦不住命运安排"], "body": "你天生自带反派气场，眼神一沉全场都觉得要出事，这不是你刻意营造的，是写在骨子里的东西，怎么藏都藏不住。你不是不能做好人，只是命运的剧本早就给你写了另一条路，你坏得很清醒，狠得有自己的原则，伤害的永远是该伤害的人，从不滥用自己手里的力量，分得清谁该惹谁不该惹。别人怕你，是因为你身上那种说不清的危险感，让人下意识想离远点；但更多人偏偏就喜欢你这种坏得明明白白、从不装好人的劲儿，至少你够真实够坦荡。你这人设最迷人的地方就是：不需要伪装成正派，照样让人移不开眼，反而看正派看多了会觉得腻。", "scene": "全公司都在传你即将被穿小鞋的同事整顿，结果会议上你三言两语就把局面反转，那同事脸色铁青地坐下，你端起咖啡杯慢慢喝了一口，眼神扫过全场，没人再敢多说一句话，全程安静得能听见空调声。", "careers": ["命定反派本体", "黑化美学代言人", "清醒作恶型存在", "反派颜值天花板", "命运钦定的麻烦制造者", "坏得让人欲罢不能的那类人"], "stats": {"团宠值": 2, "黑化指数": 10, "玄学体质": 8, "装死值": 4, "撩人系数": 9, "逼格值": 9}, "colors": {"bg": "#f0c1cd", "accent": "#10c61f", "accent2": "#4c4cf0"}, "quote": "我没打算做好人，但我也没乱来。", "warning": "雷点：被人当面指责你果然是坏人，反而会笑出声。", "match_key": "t13", "match_reason": "黑化美学的天选配对，气场一致，谁也不需要伪装成好人。", "match_name": "内核疯批的隐世毒医"}};
+const QUESTIONS = [{"text": "团队/朋友圈出了大乌龙，你的第一反应：", "options": [{"text": "直接冲上去先把场面控制住，问题随后再说", "paths": ["t22", "t6"]}, {"text": "不慌，因为这种情况我早就留好了后手", "paths": ["t3", "t18"]}, {"text": "先装死躲一下，等大家自己冷静下来", "paths": ["t2", "t23"]}, {"text": "脑子里先冒出来的是某个人会不会因此难过", "paths": ["t19", "t15"]}]}, {"text": "突然被丢进一个完全陌生的场子，你会：", "options": [{"text": "不说话，往那一站气场就够了，没人敢先开腔", "paths": ["t18", "t3"]}, {"text": "先不表态，观察清楚谁是真正话事人再行动", "paths": ["t15", "t7"]}, {"text": "找个角落安静待着，能不说话就不说话", "paths": ["t4", "t1"]}, {"text": "主动聊两句，很快就跟大家混熟了", "paths": ["t17", "t20"]}]}, {"text": "被夸你怎么这么牛，你的内心OS：", "options": [{"text": "那是因为我确实有实力，直接接受夸奖", "paths": ["t22", "t23"]}, {"text": "心里门清，但嘴上还是要谦虚两句立住形象", "paths": ["t24", "t8"]}, {"text": "不说话，继续干自己的事，没必要回应", "paths": ["t20", "t21"]}, {"text": "有点不好意思，但还是笑着说了句谢谢", "paths": ["t7", "t5"]}]}, {"text": "朋友火急火燎来找你救场，你通常：", "options": [{"text": "直接动手解决，懒得听那么多前因后果", "paths": ["t8", "t9"]}, {"text": "先把谁对谁错捋一遍，再决定怎么出手最划算", "paths": ["t5", "t4"]}, {"text": "先不回复，等自己想清楚了再说", "paths": ["t3", "t24"]}, {"text": "哪怕在忙，听到对方着急也会立刻放下手里的事", "paths": ["t10", "t17"]}]}, {"text": "被人冤枉、被误会，你的反应：", "options": [{"text": "直接当场把话说清楚，绝不忍这口气", "paths": ["t8", "t9"]}, {"text": "懒得当场解释，让时间和结果替自己说话", "paths": ["t14", "t20"]}, {"text": "什么都不说，转身就走，懒得吵这一茬", "paths": ["t12", "t10"]}, {"text": "心里会难受很久，但还是选择算了", "paths": ["t1", "t16"]}]}, {"text": "多年没联系的人突然找你，你的态度：", "options": [{"text": "直接问对方找自己到底想干什么", "paths": ["t3", "t10"]}, {"text": "先观察对方葫芦里卖什么药，再决定要不要接话", "paths": ["t18", "t16"]}, {"text": "已读不回，连表情都不想发", "paths": ["t15", "t6"]}, {"text": "既然是老朋友，那就顺其自然聊两句", "paths": ["t19", "t7"]}]}, {"text": "突然被推上台发言，你会：", "options": [{"text": "直接上，气场全开，根本不用稿子", "paths": ["t18", "t15"]}, {"text": "表面说没准备，其实早就打好了腹稿", "paths": ["t21", "t19"]}, {"text": "装作没听到名字，悄悄往后挪两步", "paths": ["t11", "t20"]}, {"text": "紧张但还是认真讲，讲完意外地被大家鼓励", "paths": ["t12", "t1"]}]}, {"text": "一堆人同时需要你帮忙，你怎么排序：", "options": [{"text": "谁先找我，谁先惹到我，直接按顺序处理", "paths": ["t15", "t18"]}, {"text": "心里早有打算，表面装作随便选一个", "paths": ["t10", "t5"]}, {"text": "假装没看到消息提示，先把手机静音", "paths": ["t19", "t3"]}, {"text": "谁更急、更需要帮助，就先紧着谁来", "paths": ["t22", "t12"]}]}, {"text": "被否定、被看轻的瞬间，内心OS：", "options": [{"text": "当场就要证明给对方看，绝不忍这口气", "paths": ["t8", "t14"]}, {"text": "这账先记下，以后总有机会还给你", "paths": ["t19", "t3"]}, {"text": "不说话，转身走，懒得吵这一茬", "paths": ["t5", "t22"]}, {"text": "心里挺不是滋味，但表面装作没事", "paths": ["t23", "t10"]}]}, {"text": "假期被迫处理突发状况，你会：", "options": [{"text": "直接亮明态度，谁逼我谁先吃亏", "paths": ["t3", "t11"]}, {"text": "早有预判，方案已经悄悄准备好了", "paths": ["t12", "t4"]}, {"text": "假装没收到通知，先睡觉再说", "paths": ["t18", "t20"]}, {"text": "嘴上抱怨两句，但手上的活一点没耽误", "paths": ["t8", "t22"]}]}, {"text": "被陌生人示好、搭讪，你的反应：", "options": [{"text": "直接表明态度，不感兴趣就直说", "paths": ["t11", "t1"]}, {"text": "心里先把对方分析一遍，再决定要不要理", "paths": ["t17", "t24"]}, {"text": "全程不说话，让对方自己尴尬收场", "paths": ["t6", "t7"]}, {"text": "礼貌回应几句，但不会给太多期待", "paths": ["t21", "t14"]}]}, {"text": "逛街、吃饭时被人多看了一眼，你会：", "options": [{"text": "理所当然，毕竟站在这本来就很难不被看见", "paths": ["t15", "t17"]}, {"text": "心里冷静分析对方意图，表面完全不动声色", "paths": ["t23", "t21"]}, {"text": "低头继续做自己的事，没听见没看见", "paths": ["t19", "t10"]}, {"text": "有点恍惚，好像有种说不清的熟悉感", "paths": ["t4", "t12"]}]}, {"text": "谈恋爱你最在意的一条原则：", "options": [{"text": "我在意的人必须只在意我，没得商量", "paths": ["t17", "t2"]}, {"text": "表面随意，私下早把对方研究透了", "paths": ["t12", "t21"]}, {"text": "不太会说出口，但会用行动悄悄表达", "paths": ["t13", "t5"]}, {"text": "感情这事逻辑解释不了，但心里有数", "paths": ["t7", "t23"]}]}, {"text": "面对压力巨大的挑战，你会：", "options": [{"text": "闷头硬扛，绝不轻易认输", "paths": ["t13", "t21"]}, {"text": "表面云淡风轻，背地里早就拼到了极限", "paths": ["t7", "t16"]}, {"text": "什么都不说，先躲一会儿冷静冷静", "paths": ["t12", "t9"]}, {"text": "反正结果不会差，淡定一点就行", "paths": ["t2", "t18"]}]}, {"text": "被问有没有放不下的人或事，你会想到：", "options": [{"text": "有，但提起来要小心，别惹我不高兴", "paths": ["t7", "t2"]}, {"text": "有，但我不会轻易说出口", "paths": ["t16", "t6"]}, {"text": "不说话，但其实心里一直惦记着", "paths": ["t15", "t5"]}, {"text": "那个人，这辈子都打算守着这份心意", "paths": ["t13", "t1"]}]}, {"text": "团队出现意见分歧，你通常：", "options": [{"text": "直接放话谁不服来辩", "paths": ["t7", "t16"]}, {"text": "表面让一步，其实早换了个方式拿到了想要的结果", "paths": ["t2", "t8"]}, {"text": "全程不说话，让别人先吵完再决定", "paths": ["t13", "t20"]}, {"text": "用事实和数据摆道理，争取大家都能接受", "paths": ["t11", "t14"]}]}, {"text": "别人对你有所求，你通常：", "options": [{"text": "看心情，惹我不高兴的别想从我这拿到什么", "paths": ["t11", "t3"]}, {"text": "先观察意图，再决定要不要出手", "paths": ["t14", "t5"]}, {"text": "装作没看到这条消息", "paths": ["t17", "t2"]}, {"text": "表面随便答应，其实早就在帮忙的路上了", "paths": ["t10", "t13"]}]}, {"text": "有人突然想替你做决定，你会：", "options": [{"text": "直接怼回去，我的事我说了算", "paths": ["t14", "t4"]}, {"text": "先听着，再悄悄按自己的方式重新安排", "paths": ["t24", "t1"]}, {"text": "不说话，但心里已经拒绝了", "paths": ["t13", "t23"]}, {"text": "心里有点动摇，但表面绝不表现出来", "paths": ["t6", "t22"]}]}, {"text": "被人故意针对、挑事，你的反应：", "options": [{"text": "直接正面回应，该硬就要硬到底", "paths": ["t14", "t13"]}, {"text": "不动声色，但这账已经记下了", "paths": ["t24", "t6"]}, {"text": "懒得理，假装没听见，继续做自己的事", "paths": ["t1", "t11"]}, {"text": "心里会难受一阵，但不会当场表现出来", "paths": ["t17", "t9"]}]}, {"text": "被问到未来打算，你的态度：", "options": [{"text": "计划很清楚，按部就班执行就行", "paths": ["t16", "t24"]}, {"text": "心里早有计划，但现在不打算说", "paths": ["t8", "t21"]}, {"text": "没什么打算，过一天是一天", "paths": ["t6", "t23"]}, {"text": "有些事还没翻篇，得先解决了再聊", "paths": ["t19", "t9"]}]}, {"text": "和重要的人吵架，你最后会：", "options": [{"text": "道理讲清楚就讲清楚，绝不含糊", "paths": ["t8", "t4"]}, {"text": "冷静分析问题出在哪，再悄悄解决", "paths": ["t2", "t16"]}, {"text": "直接不说话，等冷静了再说", "paths": ["t22", "t20"]}, {"text": "嘴上凶，心里早就软了，但绝不先低头", "paths": ["t6", "t9"]}]}, {"text": "深夜睡不着，你脑子里通常在转：", "options": [{"text": "想着怎么把欠我的账都清算清楚", "paths": ["t2", "t4"]}, {"text": "明天的事有没有都安排妥当", "paths": ["t9", "t11"]}, {"text": "脑子一片空白，啥都没想，就是睡不着", "paths": ["t1", "t5"]}, {"text": "那个人现在到底在干什么", "paths": ["t24", "t4"]}]}];
+const STAT_KEYS = ["团宠值","黑化指数","玄学体质","装死值","撩人系数","逼格值"];
+const QUIZ_BG_PALETTE = ["#6a00ff","#ff2ec1","#1089c6","#c6105c","#10b7c6","#9e4cf0","#c61f10","#5cc610"];
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let finalResultKey = null;
+
+const screens = {
+  cover: document.getElementById('cover'),
+  quiz: document.getElementById('quiz'),
+  loading: document.getElementById('loading'),
+  result: document.getElementById('result'),
+};
+function showScreen(name){
+  Object.values(screens).forEach(s=>s.classList.remove('active'));
+  screens[name].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  showScreen('quiz');
+});
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  if(current > 0){
+    current -= 1;
+    renderQuestion();
+  }
+});
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  document.getElementById('stepLabel').textContent = (current+1) + ' / ' + QUESTIONS.length;
+  document.getElementById('progressFill').style.width = ((current)/QUESTIONS.length*100) + '%';
+  document.getElementById('qText').textContent = q.text;
+  screens.quiz.style.backgroundColor = QUIZ_BG_PALETTE[current % QUIZ_BG_PALETTE.length];
+  const list = document.getElementById('optList');
+  list.innerHTML = '';
+  q.options.forEach((opt, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = opt.text;
+    if(answers[current] === idx) btn.classList.add('picked');
+    btn.addEventListener('click', ()=>selectOption(idx));
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(idx){
+  answers[current] = idx;
+  renderQuestion();
+  setTimeout(()=>{
+    if(current < QUESTIONS.length - 1){
+      current += 1;
+      renderQuestion();
+    } else {
+      goLoading();
+    }
+  }, 380);
+}
+
+function goLoading(){
+  showScreen('loading');
+  const msgs = ["正在推算你的命格剧本…","正在比对玄学体质数据库…","正在生成专属人设档案…"];
+  let i = 0;
+  document.getElementById('loadText').textContent = msgs[0];
+  const timer = setInterval(()=>{
+    i = (i+1) % msgs.length;
+    document.getElementById('loadText').textContent = msgs[i];
+  }, 550);
+  setTimeout(()=>{
+    clearInterval(timer);
+    finalResultKey = calcResult();
+    renderResult(finalResultKey);
+    showScreen('result');
+  }, 1450);
+}
+
+function calcResult(){
+  const scores = {};
+  Object.keys(RESULTS).forEach(k => scores[k] = 0);
+  answers.forEach((ansIdx, qIdx)=>{
+    if(ansIdx === null) return;
+    QUESTIONS[qIdx].options[ansIdx].paths.forEach(p=>{
+      if(scores[p] !== undefined) scores[p] += 1;
+    });
+  });
+  const maxScore = Math.max(...Object.values(scores));
+  const tied = Object.keys(scores).filter(k => scores[k] === maxScore);
+  return tied[Math.floor(Math.random() * tied.length)];
+}
+
+function renderResult(key){
+  const r = RESULTS[key];
+  document.getElementById('resName').textContent = r.name;
+  document.getElementById('resTags').innerHTML = r.tags.map(t=>'<span class="res-tag">'+t+'</span>').join('');
+  document.getElementById('resBody').textContent = r.body;
+  document.getElementById('resScene').textContent = r.scene || '';
+  document.getElementById('resQuote').textContent = r.quote ? ('"' + r.quote + '"') : '';
+  document.getElementById('resMatchName').textContent = r.match_name || '';
+  document.getElementById('resMatchReason').textContent = r.match_reason || '';
+  document.getElementById('resWarning').textContent = r.warning || '';
+  document.getElementById('resCareers').innerHTML = r.careers.map(c=>'<span class="res-career-tag">'+c+'</span>').join('');
+  const resEl = screens.result;
+  if(r.colors){
+    resEl.style.setProperty('--res-bg', r.colors.bg);
+    resEl.style.setProperty('--res-accent', r.colors.accent);
+    resEl.style.setProperty('--res-accent2', r.colors.accent2);
+  }
+  const statsWrap = document.getElementById('resStats');
+  statsWrap.innerHTML = '';
+  STAT_KEYS.forEach(k=>{
+    const v = r.stats[k] || 0;
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    row.innerHTML = '<div class="stat-name">'+k+'</div><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:'+(v*10)+'%"></div></div><div class="stat-val">'+v+'</div>';
+    statsWrap.appendChild(row);
+  });
+}
+
+document.getElementById('retryBtn').addEventListener('click', ()=>{
+  showScreen('cover');
+});
+
+/* ---------- POSTER ---------- */
+document.getElementById('posterBtn').addEventListener('click', generatePoster);
+document.getElementById('posterCloseBtn').addEventListener('click', ()=>{
+  document.getElementById('posterModal').classList.remove('active');
+});
+
+async function generatePoster(){
+  if(document.fonts && document.fonts.ready){
+    try{ await document.fonts.ready; }catch(e){}
+  }
+  const r = RESULTS[finalResultKey];
+  const canvas = document.getElementById('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // background - uses this persona's own clashing color set
+  const pc = r.colors || {accent:'#6a00ff', accent2:'#ff2ec1'};
+  const grad = ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0, '#14001f');
+  grad.addColorStop(0.45, pc.accent);
+  grad.addColorStop(0.8, pc.accent2);
+  grad.addColorStop(1, '#14001f');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,W,H);
+
+  const FONT = '"PingFang SC","Microsoft YaHei",sans-serif';
+  const goldGrad = ()=>{
+    const g = ctx.createLinearGradient(60,150,W-60,260);
+    g.addColorStop(0, '#fff200');
+    g.addColorStop(1, '#c6ff00');
+    return g;
+  };
+
+  let y = 90;
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.font = '300 22px ' + FONT;
+  ctx.textAlign = 'left';
+  ctx.fillText('NOVEL PERSONA TEST', 60, y);
+
+  y += 26;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(60,y); ctx.lineTo(W-60,y); ctx.stroke();
+
+  y += 60;
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.font = '400 26px ' + FONT;
+  ctx.fillText('你的小说人设是', 60, y);
+
+  y += 70;
+  ctx.fillStyle = goldGrad();
+  ctx.font = '700 60px ' + FONT;
+  wrapText(ctx, r.name, 60, y, W-120, 72);
+  const nameLines = Math.ceil(measureWrapLines(ctx, r.name, W-120));
+  y += 72 * nameLines + 18;
+
+  ctx.fillStyle = '#fff200';
+  ctx.font = '400 23px ' + FONT;
+  ctx.fillText(r.tags.join('   ·   '), 60, y);
+
+  y += 46;
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.beginPath(); ctx.moveTo(60,y); ctx.lineTo(W-60,y); ctx.stroke();
+
+  y += 46;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '400 26px ' + FONT;
+  let bodyText = r.body;
+  if(bodyText.length > 140) bodyText = bodyText.slice(0,140) + '…';
+  y = wrapText(ctx, bodyText, 60, y, W-120, 42, 8);
+
+  y += 16;
+  ctx.fillStyle = '#c6ff00';
+  ctx.font = '600 20px ' + FONT;
+  ctx.fillText('场景小剧场', 60, y);
+  y += 34;
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.font = '400 22px ' + FONT;
+  let sceneText = r.scene || '';
+  if(sceneText.length > 110) sceneText = sceneText.slice(0,110) + '…';
+  y = wrapText(ctx, sceneText, 60, y, W-120, 36, 5);
+
+  y += 36;
+  ctx.fillStyle = '#c6ff00';
+  ctx.font = '600 22px ' + FONT;
+  ctx.fillText('STATS · 人格数值', 60, y);
+  y += 36;
+  const statW = (W-120-2*30)/3;
+  let sx = 60, sy = y, col=0;
+  STAT_KEYS.forEach((k)=>{
+    const v = r.stats[k] || 0;
+    const bx = sx + col*(statW+30);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '400 20px ' + FONT;
+    ctx.fillText(k, bx, sy);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(bx, sy+12, statW, 8);
+    ctx.fillStyle = '#fff200';
+    ctx.fillRect(bx, sy+12, statW*(v/10), 8);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 18px ' + FONT;
+    ctx.fillText(String(v), bx+statW+ -24, sy+10);
+    col++;
+    if(col>=3){ col=0; sy += 60; }
+  });
+  y = sy + 70;
+
+  ctx.fillStyle = '#c6ff00';
+  ctx.font = '600 22px ' + FONT;
+  ctx.fillText('CAREER · 身份延伸', 60, y);
+  y += 40;
+  let cx = 60, cy = y;
+  ctx.font = '400 19px ' + FONT;
+  r.careers.slice(0,6).forEach(c=>{
+    const tw = ctx.measureText(c).width + 36;
+    if(cx + tw > W-60){ cx = 60; cy += 52; }
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    roundRect(ctx, cx, cy-30, tw, 42, 20);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(c, cx+18, cy-2);
+    cx += tw + 14;
+  });
+
+  document.getElementById('posterModal').classList.add('active');
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+  const chars = text.split('');
+  let line = '';
+  let lines = 0;
+  for(let i=0;i<chars.length;i++){
+    const test = line + chars[i];
+    if(ctx.measureText(test).width > maxWidth && line.length>0){
+      ctx.fillText(line, x, y);
+      line = chars[i];
+      y += lineHeight;
+      lines++;
+      if(maxLines && lines>=maxLines){ return y; }
+    } else {
+      line = test;
+    }
+  }
+  if(line) ctx.fillText(line, x, y);
+  return y + lineHeight;
+}
+function measureWrapLines(ctx, text, maxWidth){
+  const chars = text.split('');
+  let line = '';
+  let lines = 1;
+  for(let i=0;i<chars.length;i++){
+    const test = line + chars[i];
+    if(ctx.measureText(test).width > maxWidth && line.length>0){
+      line = chars[i];
+      lines++;
+    } else {
+      line = test;
+    }
+  }
+  return lines;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+</script>
+</body>
+</html>
